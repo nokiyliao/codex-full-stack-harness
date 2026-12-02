@@ -5156,7 +5156,7 @@
     "README.md": "175c551b31acbb03c2a1131292fbe3ade6648448fe3bde1f4a0340ba55c7f286",
     "docs/benchmark-summary.md": "60cc71d34db7c0afa7f33fa8a4f2c470e976dff38635d63c610624f237e1e8a1",
     "docs/current-surface.md": "bd3854ea19042dca0350fa2ee78ed66077ec858ca0e7d3d73f064608586357d6",
-    "docs/portable-context-check.md": "05eec82d31fcd00f5b083f4173ab2e4a7727ba7b6b5cfea0a6e537d147423c99",
+    "docs/portable-context-check.md": "feef453d067abf0c290773b199b2c5faaaf95d6ddfb4ce78021a2951972b1eeb",
     "releases/CURRENT.json": "cdcfd1b9e57cce32b0e9a10e341bb0286c30699c10ac05d6953b751c0f518bab",
     "scripts/verify_release.py": "07ad2bdeb909e276d779720b0cd8b67be4c58153448785cdd968f5490e927af7",
     "tests/test_verify_release.py": "ead351a70856406d0a438bcfec0ddc3813d8e0d70622fc4874f4f4bc36981d85"
