@@ -1,0 +1,10 @@
+# Release hashes pin the literal bytes stored by Git.
+/.gitattributes -text
+/packages/** -text
+/runtime/** -text
+/docs/** -text
+/README.md -text
+/PROVENANCE.md -text
+/releases/** -text
+/scripts/verify_release.py -text
+/tests/test_verify_release.py -text

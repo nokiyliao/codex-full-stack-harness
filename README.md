@@ -1,16 +1,22 @@
 # Nokiy Full-Stack Harness
 
-## Current Deployment: V474
+## Operating Version and Public Source
 
-V474 updates caller source to `dd6dd21`: narrow full-navigation queries retain the complete target indexes but resolve outgoing calls only for selected symbol identities; empty results skip relationship resolution. The frozen canonical resolver is unchanged, including last-duplicate-ID behavior. Full caller discovery passed 2,311 tests with 124 skips and zero failures/errors, and guarded candidate/live checks passed. Rust remains V473 source `392130d`; Switchboard remains `5b16a5b`. This is an operation-count optimization, not a measured provider-token or end-to-end speed claim. [Current manifest](releases/v474-selected-navigation.json). Earlier deployment and benchmark descriptions below are historical.
+The maintainer's installed Caller was verified at **v584** on December 2, 2026. The release combines Caller, Switchboard, and a native router. Operator-owned configuration, workload data, and deployment records remain outside this repository.
 
-## Current Deployment: V473
+This repository provides a source-only snapshot of the **v474** components. The [current public manifest](releases/v474-git-checkout-alignment.json) pins the files as stored in Git, including the PowerShell scripts verified on a fresh checkout. The manifest does not grant installation or runtime authority. [Source surface](docs/current-surface.md)
+
+## Historical V474 Deployment
+
+V474 updated caller source to `dd6dd21`. Narrow full-navigation queries retained the complete target indexes and resolved outgoing calls only for selected symbol identities. Empty results skipped relationship resolution. The frozen canonical resolver and last-duplicate-ID behavior stayed the same. Full caller discovery passed 2,311 tests with 124 skips and zero failures or errors. Rust was `392130d` and Switchboard was `5b16a5b`. [Original release manifest](releases/v474-selected-navigation.json)
+
+## Historical V473 Deployment
 
 V473 deploys Rust source `392130d3990b8a1c7917a7b0f6a414aef9ebff07` with unchanged caller source `48342f2` and Switchboard `5b16a5b`. OAuth access selection now reports the fixed, secret-free reason `NOKIY_OAUTH_ACCESS_UNAVAILABLE` instead of implying that an API key is required. Authentication preference, fallback, retries, models and permissions are unchanged. All 284 provider unit tests and the existing guarded candidate/live release checks passed. The original failed request was not replayed; its historical root cause remains unknown.
 
 No performance gain is attributed to this diagnostic repair. The V472 and earlier benchmark observations below retain their original measured compositions. [Current manifest](releases/v473-oauth-selection-diagnostic.json) and [provenance](PROVENANCE.md) describe the deployed source; older deployment descriptions are historical.
 
-## Current Deployment: Caller V472
+## Historical Caller V472 Deployment
 
 As of 2026-10-29, the deployed caller is V472 (`0.3.472.dev0`), source `48342f2df96710be9e1ebcdbc6b8101bb521a9ac`. Switchboard `5b16a5b666b2c91f78399dbb40bbfeacafd7ced8` and Rust V464 `1304065c69b9c5c6a702a05754526395c9a41678` are unchanged.
 
