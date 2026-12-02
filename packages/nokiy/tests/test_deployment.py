@@ -13,7 +13,7 @@ from unittest.mock import patch
 from codex_collaboration_harness import deployment as d
 from codex_collaboration_harness import embedded_nokiy as c
 
-THREAD = "019fd83e-861a-7b62-a628-0e0ad2f88a27"
+THREAD = "20000000-0000-4000-8000-000000000001"
 SCRIPT = '''import json, os, sys, time
 from pathlib import Path
 stage = sys.argv[1]
@@ -99,7 +99,7 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual((self.root / "effects").read_text(), "apply\n")
 
     def test_wrong_parent(self):
-        self.plan["native_thread_id"] = "019fd83e-861a-7b62-a628-0e0ad2f88a28"
+        self.plan["native_thread_id"] = "20000000-0000-4000-8000-000000000002"
         self.rejected("PARENT_THREAD_MISMATCH")
 
     def test_expiry(self):

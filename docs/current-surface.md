@@ -4,7 +4,7 @@
 
 The maintainer verified Caller **0.1.584** on December 2, 2026. The installed release has its own Caller, native router and Switchboard composition. A bounded live canary exercised Ultra and Efficient. That observation applies to the installed composition.
 
-The public tree carries the previously exported v474 sources. Its [checkout manifest](../releases/v474-git-checkout-alignment.json) covers the files, executable modes and publication documents. The active host's installed package also depends on private workspace authority and deployment inputs.
+The public tree carries a portable derivative of the v474 source export. Its [checkout manifest](../releases/v474-portable-source.json) covers the files, executable modes and publication documents. The [portable context check](portable-context-check.md) uses public commits and project-local contracts.
 
 ## Historical V474 Deployment
 

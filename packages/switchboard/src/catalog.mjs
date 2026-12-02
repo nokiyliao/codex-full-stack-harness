@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { chmod, lstat, mkdir, open, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { userInfo } from "node:os";
 import { promisify } from "node:util";
 
 import {
@@ -18,17 +19,18 @@ import {
 
 const execFileAsync = promisify(execFile);
 
+const ACCOUNT_HOME = userInfo().homedir;
 export const APP_PATH = "/Applications/ChatGPT.app";
 // Consumers need the native payload, including process-identity comparisons.
 export let CLI_PATH = existsSync(`${APP_PATH}/Contents/Resources/codex-cli`)
   ? `${APP_PATH}/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex`
   : `${APP_PATH}/Contents/Resources/codex`;
-export const LEGACY_CATALOG_PATH = "/Users/nokiy/.codex-multi/models.json";
-export const MODELS_DIR = "/Users/nokiy/.codex-multi/models";
+export const LEGACY_CATALOG_PATH = `${ACCOUNT_HOME}/.codex-multi/models.json`;
+export const MODELS_DIR = `${ACCOUNT_HOME}/.codex-multi/models`;
 export const CATALOG_PATH = `${MODELS_DIR}/admitted-models.json`;
 export const ADMISSION_PATH = `${MODELS_DIR}/admission.json`;
-export const RUNTIME_PATH = "/Users/nokiy/.codex-multi/switchboard/runtime/installation.json";
-export const WORKFLOW_PATH = "/Users/nokiy/.codex-multi/switchboard/config/nokiy-workflows.json";
+export const RUNTIME_PATH = `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/installation.json`;
+export const WORKFLOW_PATH = `${ACCOUNT_HOME}/.codex-multi/switchboard/config/nokiy-workflows.json`;
 
 export async function configuredWorkflows() {
   try { return JSON.parse(await readFile(WORKFLOW_PATH, "utf8")); }

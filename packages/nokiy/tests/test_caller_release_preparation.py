@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from textwrap import dedent
 import time
 import types
 import unittest
@@ -21,9 +22,7 @@ adapter = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = adapter
 spec.loader.exec_module(adapter)
 
-THREAD = "019fd4f0-1079-77e2-8be7-cbf75ca28df5"
-PINNED_LEGACY = adapter.LEGACY_PATH
-PINNED_LEGACY_SHA256 = adapter.LEGACY_SHA256
+THREAD = "10000000-0000-4000-8000-000000000001"
 IMPORT_LEGACY = adapter._import_legacy
 EXECUTE_PAIRED_WIRE = adapter.Adapter.execute_paired_wire
 
@@ -123,11 +122,12 @@ class CallerReleasePreparationTests(unittest.TestCase):
             "expires_at": time.time() + 1800}
         self.manifest = self.task_root / "TASK.json"
         self.write_manifest()
-        env = {"HOME": str(self.home), "CODEX_THREAD_ID": THREAD}
+        env = {"HOME": str(self.home), "CODEX_THREAD_ID": THREAD,
+               adapter.LEGACY_PATH_ENV: str(self.legacy_file)}
         self.env_patch = patch.dict(os.environ, env, clear=True)
         self.env_patch.start()
         self.addCleanup(self.env_patch.stop)
-        for name, value in (("__file__", str(self.fixture_script)), ("LEGACY_PATH", self.legacy_file),
+        for name, value in (("__file__", str(self.fixture_script)),
                             ("LEGACY_SHA256", adapter.sha(self.legacy_file))):
             self.start_patch(patch.object(adapter, name, value))
         self.start_patch(patch.object(sys, "executable", str(self.source_python)))
@@ -647,7 +647,30 @@ class CallerReleasePreparationTests(unittest.TestCase):
 
     def test_pinned_legacy_runner_uses_manifest_source_without_project_environment(self):
         source = self.pin_controller_source_without_project_environment()
-        self.data["templates"]["legacy"] = adapter.identity(PINNED_LEGACY)
+        self.write(self.legacy_file, dedent('''
+            import hashlib
+            import json
+            import os
+            import subprocess
+
+            def tests(label, root, test_root=None):
+                interpreter = REPO / ".venv/bin/python" if label == "source-tests" else OLD / "caller/bin/python"
+                log = HERE / (label + ".log")
+                env = dict(os.environ, PYTHONPATH=str(root) + os.pathsep + str(REPO / "tests"))
+                with log.open("xb") as output:
+                    result = subprocess.run([str(interpreter), "-B", "-m", "unittest", *TESTS, "-v"],
+                                            cwd=REPO, env=env, timeout=120, stdout=output)
+                receipt = {"exit_code": result.returncode, "log": str(log),
+                           "sha256": hashlib.sha256(log.read_bytes()).hexdigest(),
+                           "source_hashes": hashes(), "interpreter": str(interpreter.resolve())}
+                (HERE / (label + ".json")).write_text(json.dumps(receipt))
+
+            def recipes():
+                package = load("release", RECIPE / "release.py")
+                package.MODULES, package.RUNTIME_BINS, package.RUST_CHECKS = MODULES, (), ()
+                return package, load("concurrency_deploy", RECIPE / "deploy.py")
+        '''))
+        self.data["templates"]["legacy"] = adapter.identity(self.legacy_file)
         self.write_manifest()
 
         def imported_template(path):
@@ -656,14 +679,13 @@ class CallerReleasePreparationTests(unittest.TestCase):
             return legacy
 
         self.import_mock.side_effect = imported_template
-        with patch.object(adapter, "LEGACY_PATH", PINNED_LEGACY), \
-                patch.object(adapter, "LEGACY_SHA256", PINNED_LEGACY_SHA256), patch.dict(sys.modules):
+        with patch.object(adapter, "LEGACY_SHA256", adapter.sha(self.legacy_file)), patch.dict(sys.modules):
             task = self.load()
             task.here.mkdir()
             candidate = task.here / "validation-package"
             shutil.copytree(self.source, candidate / adapter.PACKAGE)
             prepared = adapter.Adapter(task)
-            self.assertEqual(prepared.executed_tests.__code__.co_filename, str(PINNED_LEGACY))
+            self.assertEqual(prepared.executed_tests.__code__.co_filename, str(self.legacy_file))
             expected = [("source-tests", self.repo / "src", source),
                         ("candidate-tests", candidate, self.candidate_python)]
 
@@ -861,7 +883,7 @@ class CallerReleasePreparationTests(unittest.TestCase):
         self.assertFalse((self.task_root / "deployment-evidence").exists())
 
     def test_thread_source_template_and_script_drift(self):
-        os.environ["CODEX_THREAD_ID"] = "019fd4f0-1079-77e2-8be7-cbf75ca28df6"
+        os.environ["CODEX_THREAD_ID"] = "10000000-0000-4000-8000-000000000002"
         self.assert_rejected("THREAD_DRIFT")
         os.environ["CODEX_THREAD_ID"] = THREAD
         for path in (self.source / "changed.py", self.release_file, self.deploy_file, self.installer_file,
@@ -871,6 +893,26 @@ class CallerReleasePreparationTests(unittest.TestCase):
                 path.write_bytes(original + b"drift\n")
                 self.assert_rejected("INPUT_DRIFT")
                 path.write_bytes(original)
+        self.import_mock.assert_not_called()
+
+    def test_legacy_packager_requires_configured_pinned_path_and_bytes(self):
+        task = self.load()
+        del os.environ[adapter.LEGACY_PATH_ENV]
+        self.assert_rejected("LEGACY_PATH_REQUIRED", self.load)
+        self.assert_rejected("LEGACY_PATH_REQUIRED", task.hashes)
+
+        alternate = self.legacy_file.with_name("other-delivery.py")
+        shutil.copyfile(self.legacy_file, alternate)
+        os.environ[adapter.LEGACY_PATH_ENV] = str(alternate)
+        self.assert_rejected("LEGACY_IDENTITY_INVALID", self.load)
+
+        os.environ[adapter.LEGACY_PATH_ENV] = str(self.legacy_file)
+        self.legacy_file.unlink()
+        self.assert_rejected("LEGACY_PATH_MISSING", self.load)
+        self.legacy_file.write_text("# different template bytes\n")
+        self.data["templates"]["legacy"] = adapter.identity(self.legacy_file)
+        self.write_manifest()
+        self.assert_rejected("LEGACY_IDENTITY_INVALID", self.load)
         self.import_mock.assert_not_called()
 
     def test_path_escape_and_invalid_modules(self):

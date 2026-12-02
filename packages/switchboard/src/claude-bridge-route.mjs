@@ -6,12 +6,14 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
+import { userInfo } from "node:os";
 import { pathToFileURL } from "node:url";
 import { nativeSseProjector } from "./nokiy-native-tool.mjs";
 
 const routeSourceSha256 = createHash("sha256").update(await readFile(new URL(import.meta.url))).digest("hex");
 
-export const CLAUDE_BRIDGE_ROOT = "/Users/nokiy/Library/Application Support/Claude for ChatGPT Desktop";
+const ACCOUNT_HOME = userInfo().homedir;
+export const CLAUDE_BRIDGE_ROOT = `${ACCOUNT_HOME}/Library/Application Support/Claude for ChatGPT Desktop`;
 // Requests the Switchboard sends to the bridge carry this header. The bridge
 // relays non-Claude traffic to its upstream (the Switchboard) with the header
 // intact, so such a request is never sent back to Claude: no routing loop.

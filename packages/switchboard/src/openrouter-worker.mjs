@@ -1,17 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
+import { userInfo } from "node:os";
 import path from "node:path";
 import Ajv from "ajv";
 
 import { SseDecoder } from "./shared.mjs";
 import { boundExternalHistory, prepareXaiBody, restoreEvent } from "./tool-bridge.mjs";
 
+const ACCOUNT_HOME = userInfo().homedir;
 const RESPONSES_URL = process.env.SWITCHBOARD_OPENROUTER_RESPONSES_URL
   || "https://openrouter.ai/api/v1/responses";
 const CHAT_COMPLETIONS_URL = process.env.SWITCHBOARD_OPENROUTER_CHAT_URL
   || "https://openrouter.ai/api/v1/chat/completions";
 const CREDENTIAL_PATH = process.env.SWITCHBOARD_OPENROUTER_KEY_PATH
-  || "/Users/nokiy/.codex/codex-router/openrouter-api-key.secret";
+  || `${ACCOUNT_HOME}/.codex/codex-router/openrouter-api-key.secret`;
 const REQUEST_TIMEOUT_MS = Number(process.env.SWITCHBOARD_EXTERNAL_TIMEOUT_MS || 330_000);
 const ACTION_CONTEXT_BYTES = Number(process.env.SWITCHBOARD_OPENROUTER_ACTION_CONTEXT_BYTES || 64 * 1024);
 const TERMINAL_EVENTS = new Set(["response.completed", "response.failed", "response.incomplete", "error"]);

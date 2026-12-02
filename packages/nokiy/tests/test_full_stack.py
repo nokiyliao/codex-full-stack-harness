@@ -2405,7 +2405,7 @@ class FullStackTests(unittest.TestCase):
             compiler.assert_not_called()
 
     def test_wrong_thread_rejected_before_compilation(self):
-        self.draft["native_thread_id"] = "019fd83e-861a-7b62-a628-0e0ad2f88a27"
+        self.draft["native_thread_id"] = "20000000-0000-4000-8000-000000000001"
         with self.compiler() as compiler:
             with self.assertRaises(caller.EmbeddedNokiyError):
                 self.run_prepare()

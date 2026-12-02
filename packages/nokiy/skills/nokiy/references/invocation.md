@@ -4,9 +4,9 @@
 
 The following identity discovery is for **manual CLI invocation**. For an exposed `functions.nokiy_execute` with verified native-host caller/runtime/native identity binding, use that binding and the tool's declared schema; do not add these filesystem reads or shell probes. Mandatory preparation, task scopes, source/authority revalidation and result/quality gates still apply. Missing or mismatched binding blocks dispatch.
 
-Use the real target workspace, not UTM as a surrogate. Resolve `~/.local/bin/nokiy-embedded-run` at use time. Read `caller-binding.json` under `resolved_entry.parents[2]`. Its `runtime_image` supplies path and SHA-256; verify the actual image digest. Never synthesize an image or pin a release.
+Use the actual target workspace. Resolve `~/.local/bin/nokiy-embedded-run` at use time. Read `caller-binding.json` under `resolved_entry.parents[2]`. Its `runtime_image` supplies path and SHA-256; verify the actual image digest. Never synthesize an image or pin a release.
 
-Use the existing native authority readback at `/Users/nokiy/Documents/unified_trading_model/scripts/codex_cli_safe_wrapper.sh --authority-json` when available, without changing the target workspace. Use `runtime.native_realpath` and `runtime.native_sha256` as the request's `codex` identity. Otherwise resolve the actual native Codex executable and hash it; never substitute NPM launcher metadata. Preserve HOME/CODEX_HOME and current CODEX_THREAD_ID.
+Use the target project's native authority readback when available, without changing the target workspace. Use its `runtime.native_realpath` and `runtime.native_sha256` as the request's `codex` identity. Otherwise resolve the actual native Codex executable and hash it; never substitute NPM launcher metadata. Preserve HOME/CODEX_HOME and current CODEX_THREAD_ID.
 
 For DCF-managed workspaces, require their `.venv/bin/python` and canonical `scripts/ops/dcf.py`. Query only the relevant target:
 
@@ -14,7 +14,7 @@ For DCF-managed workspaces, require their `.venv/bin/python` and canonical `scri
 ./.venv/bin/python scripts/ops/dcf.py query --capability surface-map --target <relevant-surface> --json
 ```
 
-`surface-map --target` looks up an exact surface ID, never a file path. Select the exact returned ID and task-bounded scopes; no global catalog refresh. If the ID is not found, do not infer that there is no runtime or guess `research_execution_engine` / `tw_yolo_selection`. For an unregistered scratch subject, identify the actual declared operation boundary with the parent instead of inventing ownership or auto-selecting a research surface. For a project without DCF, omit `--surface-id`; no discovered surface or DCF generation is fabricated. A DCF marker in an ancestor prevents subdirectory downgrade. Resolve an existing absolute task artifact directory using the target project's storage policy; UTM uses its existing TB5 resolver.
+`surface-map --target` looks up an exact surface ID, never a file path. Select the exact returned ID and task-bounded scopes; no global catalog refresh. If the ID is not found, identify the declared operation boundary with the parent. For a project without DCF, omit `--surface-id`; no discovered surface or DCF generation is fabricated. A DCF marker in an ancestor prevents subdirectory downgrade. Resolve an existing absolute task artifact directory using the target project's storage policy.
 
 When a surface ID is unknown but exact registered files are known, first check that the **current installed caller** implements `surface_targets` (not merely a skill document or another release). If supported, opt in with `"surface_targets": ["exact/relative/file.py"]` in the DCF action: 1..4 distinct normalized physical regular files, no globs, directories, symlinks or `.git`. Preparation uses one bounded query of current canonical surface-map and the project's canonical path matcher, then intersects candidates. Omit `--surface-id` only for a unique common match, or supply an exact ID and require it to match every path. It rejects absent, ambiguous, stale, partial and invalid evidence rather than guessing. The compact preparation resolution is diagnostic; it never expands `read_scopes`, `write_scopes`, operations or prompt context. This option is DCF-only; older callers require an exact ID established by other authorized evidence, not a silent fallback or a sourcegraph/code-to-authority refresh.
 
@@ -63,7 +63,7 @@ Omit context_capsule, jspace_contract, request_id, and request_sha256. Prepare d
 
 Author action.json with mission:{mission_id,task_id,mode:"DELIVERY",objective,current_predicate}, context_summary, operations, read_scopes, write_scopes, target_paths, command_templates, forbidden_effects, and optional `navigation_targets` for exact DCF symbols. Use the parent's current mission/task identity. Require at least one operation; reads need scopes. Commands need exact argv templates except for the separately admitted `source_read: true` path below. Paths are workspace-relative. Leave unneeded write scopes empty. For mutations use the current canonical compiler typed-effect schema, never invented string prefixes.
 
-For needed schema details consult `/Users/nokiy/Documents/Codex/2026-08-31/codex-collaboration-harness/docs/full-core-executor.md` and the installed `embedded_nokiy` request decoder.
+For request schema details, consult the installed `embedded_nokiy` decoder.
 
 On callers supporting `source_excerpt_decision: auto_outline`, DCF preparation also supplies ephemeral function/class navigation for read-only cross-file discovery without explicit symbol locators. This applies to 2..32 exact Python read scopes with `source_read: true`, read/command only, no writes or verifier/command templates, and `authority_effect: none`. The existing source-excerpt parser produces qualified names, complete ranges and file hashes, not source bodies, a second index or a dependency graph. Use those hashes and ranges for the first bounded implementation reads rather than rediscovering definitions. Canonical capsule binding and source freshness still apply. `include_source_excerpt: false` disables the optimization. Unsupported parsing, unavailable files or capacity overflow omit this optional outline and preserve ordinary preparation; the source/permission checks of subsequent reads remain unchanged. Single-file tasks and explicit symbol/excerpt paths retain their existing behavior.
 
@@ -431,8 +431,8 @@ bound thread explicitly, `decision="accepted"|"rejected"|"pending"`, up to eight
 distinct normalized absolute `path`/`sha256`/`check_status` references, and a nonempty
 UTF-8 note of at most 512 bytes. Statuses are `passed`, `failed`, or `unknown`;
 paths are exact names (at most 1024 UTF-8 bytes), not relative paths, traversal,
-globs or foreign request artifacts. Task-local evidence outside the workspace,
-including `/Volumes/NOKIY-TB5/...`, uses its absolute path too. The parent supplies
+globs or foreign request artifacts. Task-local evidence outside the workspace
+uses its absolute path too. The parent supplies
 the normalized spelling; the helper does not resolve paths or register workspace
 roots. Never hash the projection to obtain the original terminal reference.
 
@@ -590,6 +590,11 @@ The parent creates one regular canonical task-local `TASK.json` with schema
 ```sh
 <parent-python> -B <repo>/scripts/prepare_nokiy_caller_release.py --manifest <task-root>/TASK.json --manifest-sha256 <exact-byte-sha256> --phase prepare
 ```
+
+Set `NOKIY_LEGACY_PACKAGER_PATH` to the canonical absolute path of the audited
+legacy helper in the parent environment for preparation and every deployment
+phase. The path must match `templates.legacy.path` in the approved manifest, and
+the adapter checks the helper against its compiled-in SHA-256 before importing it.
 
 The strict manifest binds `native_thread_id`, `repo`, `artifact_root` (the manifest's
 parent), `environment` (`HOME`, `CODEX_HOME`, null only when unset), `action_id` and

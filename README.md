@@ -4,7 +4,7 @@
 
 The maintainer's installed Caller was verified at **v584** on December 2, 2026. The release combines Caller, Switchboard, and a native router. Operator-owned configuration, workload data, and deployment records remain outside this repository.
 
-This repository provides a source-only snapshot of the **v474** components. The [current public manifest](releases/v474-git-checkout-alignment.json) pins the files as stored in Git, including the PowerShell scripts verified on a fresh checkout. The manifest does not grant installation or runtime authority. [Source surface](docs/current-surface.md)
+This repository provides a portable source snapshot based on the **v474** components. The [current public manifest](releases/v474-portable-source.json) pins the files as stored in Git. Per-user settings replace maintainer machine paths. The [portable context check](docs/portable-context-check.md) reproduces DCF navigation and J-Space context generation on a public repository.
 
 ## Historical V474 Deployment
 

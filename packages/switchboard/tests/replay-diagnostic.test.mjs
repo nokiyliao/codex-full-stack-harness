@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { forgetChainsForTests, itemHashes, itemKinds, rememberChain, replayDivergence, templateDiff } from "../src/replay-diagnostic.mjs";
 
-const thread = "019fd4f0-1079-77e2-8be7-cbf75ca28df5";
+const thread = "019e0000-aaaa-7000-8000-00000000000a";
 const items = [
   { type: "message", role: "developer", content: "rules" },
   { type: "message", role: "user", content: "task" },

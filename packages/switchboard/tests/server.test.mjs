@@ -352,7 +352,7 @@ test("official HTTP settles the first terminal cause without retrying or leaking
         host: "127.0.0.1", port: address.port, method: "POST",
         path: `/${runtime.installation_capability}/backend-api/codex/v1/responses?canary=http-url-secret`,
         headers: { "content-type": "application/json", "content-length": raw.length, authorization: "Bearer http-token-secret",
-          session_id: "01a13501-d183-7833-97c8-a458039be661" },
+          session_id: "019e0000-dddd-7000-8000-00000000000d" },
       }, (response) => {
         const chunks = [];
         let bytes = 0;
@@ -403,7 +403,7 @@ test("official HTTP settles the first terminal cause without retrying or leaking
         assert.equal(state.requests, 1);
         assert.equal(state.outboundRequests, 1);
         assert.equal(record.status, expected.status);
-        assert.equal(record.request_correlation.client_session_id, "01a13501-d183-7833-97c8-a458039be661");
+        assert.equal(record.request_correlation.client_session_id, "019e0000-dddd-7000-8000-00000000000d");
         assert.equal(record.request_correlation.source, "caller_request_not_authority");
         if (expected.mode === "sse-close" && !expected.encoding && !expected.fragmented
             && expected.terminalEvent?.startsWith("response.")
@@ -694,7 +694,7 @@ test("switchboard preserves official raw HTTP and routes one WS across all model
   assert.equal(JSON.parse(searchResponse.body).error.code, "EXTERNAL_HOSTED_CAPABILITY_UNAVAILABLE");
 
   const ws = new WebSocket(`ws://127.0.0.1:${address.port}${base}/responses`, {
-    headers: { session_id: "01a13501-d183-7833-97c8-a458039be661" },
+    headers: { session_id: "019e0000-dddd-7000-8000-00000000000d" },
   });
   await new Promise((resolve, reject) => { ws.once("open", resolve); ws.once("error", reject); });
   const sequence = [
@@ -717,7 +717,7 @@ test("switchboard preserves official raw HTTP and routes one WS across all model
     if (expected === "openai") {
       const record = usageRecords.at(-1);
       assert.equal(record.transport, "ws");
-      assert.equal(record.request_correlation.client_session_id, "01a13501-d183-7833-97c8-a458039be661");
+      assert.equal(record.request_correlation.client_session_id, "019e0000-dddd-7000-8000-00000000000d");
       assert.equal(record.provider_response.response_id, events.at(-1).response.id);
       assert.equal(record.provider_response.model, model);
       assert.equal(record.provider_response.uncached_input_tokens, 16);

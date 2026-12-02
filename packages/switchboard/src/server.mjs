@@ -945,9 +945,11 @@ export async function createSwitchboardServer({
   const providerState = new EphemeralProviderState();
   const ownedWorkers = [];
   if (!xaiWorker) {
+    const grokHome = process.env.SWITCHBOARD_GROK_HOME || process.env.GROK_HOME;
     xaiWorker = new IsolatedWorkerClient({
       script: fileURLToPath(new URL("./xai-worker.mjs", import.meta.url)),
       label: "xAI",
+      env: grokHome ? { SWITCHBOARD_GROK_HOME: grokHome } : {},
     });
     ownedWorkers.push(xaiWorker);
   }

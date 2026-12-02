@@ -12,7 +12,7 @@ from codex_collaboration_harness.result_inspection import MAX_PROJECTED_BYTES
 def fixture(count=5):
     rows = []
     for i in range(count):
-        root = "/Volumes/NOKIY-TB5/UTM/runtime_repros/" + "bounded-long-task-" * 5 + str(i)
+        root = "/example/releases/project/run-artifacts/" + "bounded-long-task-" * 5 + str(i)
         rid = "tura_embedded_" + f"{i + 1:064x}"
         terminal = {
             "model": f"model-{i}", "reasoning_effort": "max",

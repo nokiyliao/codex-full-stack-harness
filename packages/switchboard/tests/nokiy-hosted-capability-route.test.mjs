@@ -65,8 +65,7 @@ function assertAuxiliary(body, endpoint, profile, overrides = {}) {
 
 describe("Nokiy official auxiliary capability projection", () => {
   test("nokiy-direct hosted search needs no worker picker effort or native tool", () => {
-    // Minimal reproducer for the missing-effort failure of request
-    // 23551a7f-a14d-4045-8e3e-657835b2eee1, not a copy of its private payload.
+    // Synthetic reproducer for an auxiliary search without picker effort.
     assertAuxiliary({ model: "nokiy-direct", queries: [{ query: "offline routing regression" }] },
       "/alpha/search", selected);
   });

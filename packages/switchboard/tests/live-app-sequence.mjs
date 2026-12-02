@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { spawn } from "node:child_process";
 import { chmod, copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { userInfo } from "node:os";
 import readline from "node:readline";
 
 import {
@@ -11,12 +12,13 @@ import {
   inspectOfficialInstallation,
 } from "../src/catalog.mjs";
 
+const ACCOUNT_HOME = userInfo().homedir;
 const RECEIPT_PATH = process.env.SWITCHBOARD_LIVE_TEST_RECEIPT
-  || "/Users/nokiy/.codex-multi/switchboard/runtime/live-admission-receipt.json";
+  || `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/live-admission-receipt.json`;
 const TEST_CATALOG_PATH = process.env.SWITCHBOARD_LIVE_TEST_CATALOG || CATALOG_PATH;
-const VERIFY_CWD = "/Users/nokiy/.codex-multi/switchboard/runtime/live-verifier-workspace";
-const VERIFY_CODEX_HOME = "/Users/nokiy/.codex-multi/switchboard/runtime/live-verifier-codex-home";
-const OFFICIAL_AUTH_PATH = "/Users/nokiy/.codex/auth.json";
+const VERIFY_CWD = `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/live-verifier-workspace`;
+const VERIFY_CODEX_HOME = `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/live-verifier-codex-home`;
+const OFFICIAL_AUTH_PATH = `${ACCOUNT_HOME}/.codex/auth.json`;
 const TURN_TIMEOUT_MS = 12 * 60 * 1_000;
 const TRACE = process.env.SWITCHBOARD_LIVE_TEST_TRACE === "1";
 

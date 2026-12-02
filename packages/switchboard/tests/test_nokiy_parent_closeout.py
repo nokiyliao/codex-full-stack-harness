@@ -24,7 +24,7 @@ class ParentCloseoutTests(unittest.TestCase):
         self.plan = self.root / 'plan.json'
         self.plan.write_text('{}')
         env = mock.patch.dict(os.environ, {'HOME': str(self.root), 'CODEX_THREAD_ID':
-                                         '019fd4f0-1079-77e2-8be7-cbf75ca28df5'})
+                                         '019e0000-aaaa-7000-8000-00000000000a'})
         env.start()
         self.addCleanup(env.stop)
 

@@ -43,7 +43,7 @@ async function fixture(t, { previousExpiresAt, commandExecutable } = {}) {
   await fs.mkdir(path.join(home, ".codex"));
   await fs.mkdir(path.join(target, "tests"));
   await fs.mkdir(workspace);
-  const expiry = Math.floor(Date.now() / 1000) + 3600, thread = "019fd4f0-1079-77e2-8be7-cbf75ca28df5";
+  const expiry = Math.floor(Date.now() / 1000) + 3600, thread = "019e0000-aaaa-7000-8000-00000000000a";
   const previousExpiry = previousExpiresAt ?? expiry;
   const files = [];
   for (const name of ["src/widget.mjs", "tests/widget.test.mjs"]) {
@@ -100,13 +100,13 @@ async function fixture(t, { previousExpiresAt, commandExecutable } = {}) {
   // Enumerate imports: an ESM namespace also exports the reserved parameter name default.
   const dependencies = { copyFile: fs.copyFile, lstat: fs.lstat, readFile: fs.readFile,
     realpath: fs.realpath, rename: fs.rename, unlink: fs.unlink, assert, createHash, constants, path,
+    userInfo: () => ({ homedir: home }),
     process: { env, getuid: () => process.getuid(), pid: process.pid },
     execFile: forbidden, promisify: () => forbidden, withUpdateLock: forbidden, fetch: forbidden,
     CATALOG_PATH, ADMISSION_PATH, WORKFLOW_PATH, PICKER_CATALOG_PATH,
     mkdir: async (...args) => { effects.push(["mkdir", args[0]]); return fs.mkdir(...args); },
     open: async (...args) => { if (args[1] === "wx") effects.push(["open", args[0]]); return fs.open(...args); } };
-  const body = source.replace(/^import [^\n]+;\n/gm, "").replace(/^export /gm, "")
-    .replace('const HOME = "/Users/nokiy";', `const HOME = ${JSON.stringify(home)};`);
+  const body = source.replace(/^import [^\n]+;\n/gm, "").replace(/^export /gm, "");
   assert.doesNotMatch(body, /^import |^export /m);
   const api = new Function(...Object.keys(dependencies), `"use strict";\n${body}\nreturn { workflowUpdate, boundManifest };`)(...Object.values(dependencies));
   const requestPath = path.join(workspace, "prepare.json");

@@ -8,8 +8,8 @@ Typed intake validation rejections return correctable native-tool diagnostics wi
 
 Cross-generation observation preserves the original native handle only with exact dispatch provenance and paired running metadata. It is not an execution or permission grant and never launches a replacement session or replays the command.
 
-Requires Node.js 22.15+ and Python 3.11+ for the host/tests. Install npm dependencies with npm ci and run npm test. These tests use offline fixtures; do not run live-test, model-list-smoke or service activation without your own separately configured account and authorization.
+Requires Node.js 22.15+ and Python 3.11+ for the host/tests. Install dependencies with `npm ci`. Most tests use offline fixtures. The AGY request-home test uses macOS Security to bind the login keychain. Run that test, `live-test`, `model-list-smoke` or service activation with a separately configured account and authorization.
 
-No installation capability, admission manifest, credentials, runtime state or node_modules is included. config/nokiy-workflows.json is the published workflow topology, not a complete machine installation. Source contains site-specific integration paths; portable installation is not claimed.
+No installation capability, admission manifest, credentials, runtime state or node_modules is included. config/nokiy-workflows.json is the published workflow topology, not a complete machine installation. On macOS, the Switchboard resolves account-owned configuration, LaunchAgents and runtime state from the current OS account's home directory. Provider helpers and credentials require separate setup. For xAI, set `SWITCHBOARD_GROK_HOME` or `GROK_HOME` to use an existing Grok state directory. The default is `~/.codex-multi/switchboard/runtime/grok`.
 
 The operator-only external-latency diagnostic and tracked compiled Python caches were excluded. Source publication does not authorize a deployment, expose a network listener or modify the signed official App.

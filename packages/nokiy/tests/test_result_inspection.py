@@ -62,7 +62,7 @@ class RootCleanupTests(unittest.TestCase):
 class ParentReviewRecordTests(unittest.TestCase):
     def setUp(self):
         self.terminal_reference = {"path": "/task-artifacts/" + RID + "/terminal.json", "sha256": "b" * 64}
-        self.checks = [{"path": "/Volumes/NOKIY-TB5/UTM/runtime_repros/parent-review/" + RID + "/verification.json",
+        self.checks = [{"path": "/example/releases/project/run-artifacts/parent-review/" + RID + "/verification.json",
                         "sha256": "c" * 64, "check_status": "passed"},
                        {"path": "/workspace/src/file.py", "sha256": "d" * 64, "check_status": "passed"}]
         self.projected = {"schema_version": caller.TERMINAL_SCHEMA_VERSION, "request_id": RID,
@@ -99,7 +99,7 @@ class ParentReviewRecordTests(unittest.TestCase):
             self.assertNotIn(forbidden, encoded)
         self.assertEqual(record["decision"], "accepted")
         self.assertEqual(record["terminal_reference"], self.terminal_reference)
-        self.assertEqual(record["task_evidence"], self.checks)  # TB5 artifacts outside the workspace are retained.
+        self.assertEqual(record["task_evidence"], self.checks)  # Artifacts outside the workspace are retained.
         boundary = [{**self.checks[0], "path": "/" + "a/" * 511 + "b"}]
         self.assertEqual(self.record(task_evidence=boundary)["task_evidence"], boundary)  # 1024 UTF-8 bytes.
         self.assertEqual(record["scope"]["authority_effect"], "none")

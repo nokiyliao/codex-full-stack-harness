@@ -11,7 +11,7 @@ from unittest.mock import patch
 from codex_collaboration_harness import deployment as d
 from codex_collaboration_harness import embedded_nokiy as c
 
-THREAD = "019fd83e-861a-7b62-a628-0e0ad2f88a27"
+THREAD = "20000000-0000-4000-8000-000000000001"
 TASK = "fixture-task"
 COMMIT = "a" * 40
 DEPLOY = '''import json, os, sys

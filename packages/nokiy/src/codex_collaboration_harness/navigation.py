@@ -20,7 +20,6 @@ from . import dcf_navigation_extract as extractor
 from . import dcf_navigation_resolve as resolver
 from .source_excerpt import MAX_OUTLINE_SOURCE_BYTES, _read_exact
 
-CACHE_ROOT = Path('/Volumes/NOKIY-TB5/UTM/rebuildable_caches/nokiy-dcf-navigation')
 SKIP = {'.git', '.venv', 'venv', 'node_modules', '__pycache__', 'target', 'dist', 'build', 'output'}
 MAX_FILES = 2048
 MAX_BYTES = 64 * 1024 * 1024
@@ -97,7 +96,9 @@ def cache_directory(root, workspace):
     fd = None
     directory = None
     try:
-        # The admitted TB5 parent must already exist; never recreate a missing volume.
+        if root is None:
+            root = Path.home() / '.nokiy-dcf-navigation'
+        # Never create an absent parent for an explicitly supplied cache path.
         if not root.parent.is_dir() or root.parent.resolve() != root.parent:
             raise OSError('cache parent unavailable')
         root.mkdir(mode=0o700, exist_ok=True)
@@ -109,7 +110,7 @@ def cache_directory(root, workspace):
             raise OSError('unsafe cache directory')
         fd = os.open(directory / 'lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
+    except (OSError, RuntimeError):
         directory = None
     try:
         yield directory
@@ -203,7 +204,7 @@ def navigate(workspace, read_paths, *, query='', queries=None, projection='full'
     revision = digest(Path(extractor.__file__).read_bytes() + Path(resolver.__file__).read_bytes())
     rows, sources, failures, fingerprints = [], {}, [], {}
     hits = misses = byte_count = 0
-    with cache_directory(cache_root or CACHE_ROOT, workspace) as directory:
+    with cache_directory(cache_root, workspace) as directory:
         for name in names:
             try:
                 data = _read_exact(workspace, name, limit=NAVIGATION_FILE_BYTES)

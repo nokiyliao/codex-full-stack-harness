@@ -192,14 +192,14 @@ class LocalContextDiagnosticsTests(unittest.TestCase):
         action["read_scopes"] = ["directory"]
         self.assert_prepare_failure(action, "action.read_scopes", "exact_file_unavailable")
 
-    def test_issue_vocabulary_is_known_to_the_live_native_host(self):
+    def test_issue_vocabulary_is_known_to_the_vendored_native_host(self):
         from pathlib import Path
         import importlib.util
 
-        source = Path.home() / ".codex-multi" / "switchboard" / "src" / "nokiy-native-host.py"
+        source = Path(__file__).resolve().parents[2] / "switchboard/src/nokiy-native-host.py"
         if not source.is_file():
-            self.skipTest("no live native host")
-        spec = importlib.util.spec_from_file_location("live_native_host_vocabulary", source)
+            self.skipTest("no vendored native host")
+        spec = importlib.util.spec_from_file_location("vendored_native_host_vocabulary", source)
         host = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(host)
         self.assertEqual(caller._ACTION_ISSUE_PAIRS - host._ACTION_ISSUE_PAIRS, set())

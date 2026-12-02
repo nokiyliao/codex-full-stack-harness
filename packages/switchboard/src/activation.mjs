@@ -1,11 +1,13 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, stat } from "node:fs/promises";
+import { userInfo } from "node:os";
 import { promisify } from "node:util";
 
 import {
   ADMISSION_PATH,
   CATALOG_PATH,
+  LEGACY_CATALOG_PATH,
   RUNTIME_PATH,
   atomicWriteJson,
   inspectOfficialInstallation,
@@ -30,11 +32,12 @@ const USER_ID = process.getuid();
 const DOMAIN = `gui/${USER_ID}`;
 const OLD_LABEL = "com.nokiy.codex-provider-router";
 const NEW_LABEL = "com.nokiy.codex-inference-switchboard";
-const OLD_PLIST = "/Users/nokiy/Library/LaunchAgents/com.nokiy.codex-provider-router.plist";
-const NEW_PLIST = "/Users/nokiy/Library/LaunchAgents/com.nokiy.codex-inference-switchboard.plist";
-const WATCHER_PLIST = "/Users/nokiy/Library/LaunchAgents/com.nokiy.codex-switchboard-admission.plist";
-const STATE_PATH = "/Users/nokiy/.codex-multi/switchboard/runtime/activation-state.json";
-const BACKUP_ROOT = "/Users/nokiy/.codex-multi/switchboard/backup";
+const ACCOUNT_HOME = userInfo().homedir;
+const OLD_PLIST = `${ACCOUNT_HOME}/Library/LaunchAgents/${OLD_LABEL}.plist`;
+const NEW_PLIST = `${ACCOUNT_HOME}/Library/LaunchAgents/${NEW_LABEL}.plist`;
+const WATCHER_PLIST = `${ACCOUNT_HOME}/Library/LaunchAgents/com.nokiy.codex-switchboard-admission.plist`;
+const STATE_PATH = `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/activation-state.json`;
+const BACKUP_ROOT = `${ACCOUNT_HOME}/.codex-multi/switchboard/backup`;
 
 function output(value) {
   process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
@@ -139,7 +142,7 @@ async function createPreimage() {
   await mkdir(backupDir, { recursive: true, mode: 0o700 });
   const files = [
     [CONFIG_PATH, `${backupDir}/config.toml`],
-    ["/Users/nokiy/.codex-multi/models.json", `${backupDir}/models.json`],
+    [LEGACY_CATALOG_PATH, `${backupDir}/models.json`],
     [OLD_PLIST, `${backupDir}/provider-router.plist`],
     [NEW_PLIST, `${backupDir}/switchboard.plist`],
     [WATCHER_PLIST, `${backupDir}/watcher.plist`],

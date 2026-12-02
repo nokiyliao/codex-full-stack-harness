@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { constants } from "node:fs";
 import { copyFile, lstat, mkdir, open, readFile, realpath, rename, unlink } from "node:fs/promises";
+import { userInfo } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { ADMISSION_PATH, CATALOG_PATH, RUNTIME_PATH, WORKFLOW_PATH, verifyAdmission } from "./catalog.mjs";
@@ -12,11 +13,11 @@ import { verifyNativeInterpreter } from "./nokiy-native-tool.mjs";
 import { composePickerCatalog, publishPickerCatalog, PICKER_CATALOG_PATH } from "./picker-catalog.mjs";
 import { loadClaudeBridge } from "./claude-bridge-route.mjs";
 
-const HOME = "/Users/nokiy";
-const TARGET = `${HOME}/.codex-multi/switchboard`;
+const ACCOUNT_HOME = userInfo().homedir;
+const TARGET = `${ACCOUNT_HOME}/.codex-multi/switchboard`;
 const LABEL = "com.nokiy.codex-inference-switchboard";
 const SERVICE = `gui/${process.getuid()}/${LABEL}`;
-const PLIST = `${HOME}/Library/LaunchAgents/${LABEL}.plist`;
+const PLIST = `${ACCOUNT_HOME}/Library/LaunchAgents/${LABEL}.plist`;
 const ALLOWED = new Set(["src/server.mjs", "src/catalog.mjs", "src/admission.mjs", "src/activation.mjs",
   "src/nokiy-workflow-profiles.mjs", "src/nokiy-direct-route.mjs", "src/nokiy-native-tool.mjs",
   "src/nokiy-native-host.py", "src/nokiy-native-contract.json", "src/workflow-update.mjs", "src/update-lock.mjs", "config/nokiy-workflows.json"]);
@@ -292,11 +293,11 @@ async function preparePacket(file) {
   }
   assert.equal(r.schema_version, "switchboard_workflow_update_prepare_v1", "Invalid schema_version");
   assert.equal(r.identity?.uid, process.getuid(), "Invalid identity.uid");
-  assert.equal(r.identity?.HOME, HOME, "Invalid identity.HOME");
+  assert.equal(r.identity?.HOME, ACCOUNT_HOME, "Invalid identity.HOME");
   assert.equal(process.env.HOME, r.identity.HOME, "identity.HOME environment drift");
   const codexHomeIdentity = r.identity.CODEX_HOME ?? null;
   assert.equal(process.env.CODEX_HOME ?? null, codexHomeIdentity, "identity.CODEX_HOME environment drift");
-  const codexHome = codexHomeIdentity ?? path.join(HOME, ".codex");
+  const codexHome = codexHomeIdentity ?? path.join(ACCOUNT_HOME, ".codex");
   absolute(codexHome, "identity.CODEX_HOME");
   await ownedDirectory(codexHome);
   for (const field of ["native_thread_id", "action_id", "release"]) text(r[field], field);

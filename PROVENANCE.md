@@ -2,7 +2,7 @@
 
 ## Public Checkout Verification
 
-The current public manifest derives from the original v474 source snapshot. It records the Git bytes of 13 PowerShell files whose previous hashes described CRLF working copies. All component source files and executable modes are preserved. The original manifest remains available for historical provenance. Git attributes preserve the recorded bytes when a checkout uses automatic line-ending conversion.
+The current public manifest derives from the v474 checkout alignment snapshot. The portable derivative replaces machine-specific paths and recorded identities in the affected examples, tests and configuration defaults. Git attributes preserve recorded bytes when a checkout uses automatic line-ending conversion. The v474 deployment manifest and checkout alignment manifest remain available for historical provenance.
 
 The installed Caller observation records version 0.1.584. The public manifest retains the v474 component identities and their historical measurements.
 

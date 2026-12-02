@@ -19,7 +19,7 @@ from codex_collaboration_harness import batch
 from codex_collaboration_harness.embedded_nokiy import EmbeddedNokiyError
 
 
-THREAD = "019fd4f0-1079-77e2-8be7-cbf75ca28df5"
+THREAD = "10000000-0000-4000-8000-000000000001"
 
 
 class BatchFixture(unittest.TestCase):

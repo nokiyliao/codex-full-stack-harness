@@ -16,7 +16,9 @@ class NavigationTests(unittest.TestCase):
         self.root = Path(self.tmp.name).resolve()
         self.workspace = self.root / 'project'
         self.workspace.mkdir()
-        self.cache = self.root / 'cache'
+        self.home = self.root / 'home'
+        self.home.mkdir()
+        self.cache = self.home / '.nokiy-dcf-navigation'
         (self.workspace / 'a.py').write_text('from b import beta\ndef alpha():\n    return beta()\n')
         (self.workspace / 'b.py').write_text('def beta():\n    return 1\n')
 
@@ -175,6 +177,10 @@ class NavigationTests(unittest.TestCase):
         result = nav.navigate(self.workspace, ['a.py'], cache_root=self.root / 'absent-parent' / 'cache')
         self.assertFalse(result['metrics']['cache_available'])
         self.assertFalse((self.root / 'absent-parent').exists())
+        with patch.object(Path, 'home', side_effect=RuntimeError('home unavailable')):
+            uncached = nav.navigate(self.workspace, ['.'])
+        self.assertFalse(uncached['metrics']['cache_available'])
+        self.assertEqual(uncached['map_sha256'], recovered['map_sha256'])
 
     def test_parser_revision_invalidates_parse_cache(self):
         self.query()
@@ -420,7 +426,7 @@ class NavigationTests(unittest.TestCase):
             ('--expected-map-sha256', first['map_sha256'], False),
         ):
             output = io.StringIO()
-            with patch.object(nav, 'CACHE_ROOT', self.cache), redirect_stdout(output):
+            with patch.object(Path, 'home', return_value=self.home), redirect_stdout(output):
                 code = caller.main([*base, option, identity])
             result = json.loads(output.getvalue())
             self.assertEqual(code, 0 if success else 2)
@@ -458,18 +464,23 @@ class NavigationTests(unittest.TestCase):
         from contextlib import redirect_stdout
         import io
         output = io.StringIO()
-        with patch.object(nav, 'CACHE_ROOT', self.cache), redirect_stdout(output):
+        with patch.object(Path, 'home', return_value=self.home), redirect_stdout(output):
             code = caller.main(['navigate', '--workspace', str(self.workspace), '--read-path', '.', '--query', 'alpha'])
         self.assertEqual(code, 0)
         result = json.loads(output.getvalue())
         self.assertEqual(result['matched_symbols'], 1)
         self.assertEqual(result['symbols'][0]['symbol'], 'a.alpha')
+        self.assertFalse(result['provider_execution_started'])
+        self.assertTrue(result['metrics']['cache_available'])
+        warm = self.query(query='alpha')
+        self.assertEqual(warm['metrics']['file_cache_hits'], 2)
+        self.assertEqual(warm['map_sha256'], result['map_sha256'])
 
     def test_cli_repeatable_query_any_and_locations_use_same_map(self):
         from contextlib import redirect_stdout
         import io
         output = io.StringIO()
-        with patch.object(nav, 'CACHE_ROOT', self.cache), redirect_stdout(output):
+        with patch.object(Path, 'home', return_value=self.home), redirect_stdout(output):
             code = caller.main(['navigate', '--workspace', str(self.workspace), '--read-path', '.',
                                 '--query', '', '--query-any', 'BETA', '--query-any', 'alpha',
                                 '--query-any', 'ALPHA', '--projection', 'locations'])

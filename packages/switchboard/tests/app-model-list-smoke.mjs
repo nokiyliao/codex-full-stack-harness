@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
+import { userInfo } from "node:os";
 import readline from "node:readline";
 
 import {
@@ -8,7 +9,8 @@ import {
   atomicWriteJson,
 } from "../src/catalog.mjs";
 
-const RECEIPT_PATH = "/Users/nokiy/.codex-multi/switchboard/runtime/app-model-list-receipt.json";
+const ACCOUNT_HOME = userInfo().homedir;
+const RECEIPT_PATH = `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/app-model-list-receipt.json`;
 const REQUEST_TIMEOUT_MS = 60_000;
 
 class AppServerClient {
@@ -22,7 +24,7 @@ class AppServerClient {
       "--strict-config",
       "--listen", "stdio://",
     ], {
-      cwd: "/Users/nokiy/.codex-multi/switchboard",
+      cwd: `${ACCOUNT_HOME}/.codex-multi/switchboard`,
       env: { ...process.env, NO_COLOR: "1" },
       stdio: ["pipe", "pipe", "pipe"],
     });

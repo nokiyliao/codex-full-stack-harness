@@ -8,15 +8,16 @@ import test from "node:test";
 
 const updaterSource = await readFile(new URL("../src/workflow-update.mjs", import.meta.url), "utf8");
 const lockSource = await readFile(new URL("../src/update-lock.mjs", import.meta.url), "utf8");
-const TARGET = "/Users/nokiy/.codex-multi/switchboard";
-const CATALOG_PATH = "/Users/nokiy/.codex-multi/models/admitted-models.json";
-const ADMISSION_PATH = "/Users/nokiy/.codex-multi/models/admission.json";
-const PICKER_CATALOG_PATH = "/Users/nokiy/.codex-multi/models/unified-models.json";
+const FIXTURE_HOME = "/fixture/home";
+const TARGET = `${FIXTURE_HOME}/.codex-multi/switchboard`;
+const CATALOG_PATH = `${FIXTURE_HOME}/.codex-multi/models/admitted-models.json`;
+const ADMISSION_PATH = `${FIXTURE_HOME}/.codex-multi/models/admission.json`;
+const PICKER_CATALOG_PATH = `${FIXTURE_HOME}/.codex-multi/models/unified-models.json`;
 const WORKFLOW_PATH = `${TARGET}/config/nokiy-workflows.json`;
 const RUNTIME_PATH = `${TARGET}/runtime/installation.json`;
 const LOCK = `${TARGET}/runtime/workflow-update.lock`;
 const SCOPE = "switchboard_exact_source_update_v1";
-const THREAD = "019fd4f0-1079-77e2-8be7-cbf75ca28df5";
+const THREAD = "019e0000-aaaa-7000-8000-00000000000a";
 const legacyTargets = ["src/server.mjs", "src/catalog.mjs", "src/admission.mjs", "src/activation.mjs",
   "src/nokiy-workflow-profiles.mjs", "src/nokiy-direct-route.mjs", "src/nokiy-native-tool.mjs",
   "src/nokiy-native-host.py", "src/nokiy-native-contract.json", "src/workflow-update.mjs", "src/update-lock.mjs", "config/nokiy-workflows.json"];
@@ -163,9 +164,10 @@ function fixture(legacy = false) {
     assert.equal(host.python, "/native/python");
     assert.equal(host.python_sha256, hash(bytes(host.python)));
   };
-  const { withUpdateLock } = load(lockSource, { ...fs, process }, ["withUpdateLock"]);
+  const userInfo = () => ({ homedir: FIXTURE_HOME });
+  const { withUpdateLock } = load(lockSource, { ...fs, process, userInfo }, ["withUpdateLock"]);
   const { workflowUpdate, exactSourceFiles } = load(updaterSource, {
-    ...fs, assert, createHash, constants, path, process, execFile: command, promisify: fn => fn,
+    ...fs, assert, createHash, constants, path, process, userInfo, execFile: command, promisify: fn => fn,
     ADMISSION_PATH, CATALOG_PATH, RUNTIME_PATH, WORKFLOW_PATH, PICKER_CATALOG_PATH, withUpdateLock, verifyNativeInterpreter,
     verifyAdmission: async () => ({ ok: control.admitted ?? true, false_predicates: ["fixture"], admission: object(ADMISSION_PATH) }),
     withDirectCatalog: (original, selected) => { control.generation++; return { ...original,

@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { userInfo } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { deflateRawSync } from "node:zlib";
@@ -18,11 +19,12 @@ import {
 import { trustedProviderStateMarker } from "./history-neutral.mjs";
 
 const execFileAsync = promisify(execFile);
+const ACCOUNT_HOME = userInfo().homedir;
 const TOKEN_COMMAND = process.env.SWITCHBOARD_XAI_TOKEN_COMMAND
-  || "/Users/nokiy/.local/bin/codex-xai-oauth-token";
+  || `${ACCOUNT_HOME}/.local/bin/codex-xai-oauth-token`;
 const GROK_HOME = process.env.SWITCHBOARD_GROK_HOME
   || process.env.GROK_HOME
-  || "/Volumes/NOKIY-TB5/UTM/session_dumps/grok";
+  || `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/grok`;
 const RESPONSES_URL = process.env.SWITCHBOARD_XAI_WS_URL || "wss://api.x.ai/v1/responses";
 const HTTP_BASE = process.env.SWITCHBOARD_XAI_HTTP_BASE || "https://api.x.ai/v1";
 const REQUEST_TIMEOUT_MS = Number(process.env.SWITCHBOARD_EXTERNAL_TIMEOUT_MS || 330_000);
@@ -42,7 +44,7 @@ const ACTIVE_TAIL_BYTES = Number.isFinite(configuredActiveTailBytes) && configur
 const OPEN_TIMEOUT_MS = 35_000;
 const IDLE_SESSION_MS = 20 * 60_000;
 const SESSION_STATE_DIR = process.env.SWITCHBOARD_XAI_SESSION_DIR
-  || "/Users/nokiy/.codex-multi/switchboard/runtime/xai-sessions";
+  || `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/xai-sessions`;
 const SESSION_STATE_TTL_MS = Number(process.env.SWITCHBOARD_XAI_SESSION_TTL_MS || 6 * 60 * 60_000);
 const PUBLIC_STATUS_MARKER = "xai_processing_v1";
 const TOOL_QUARANTINE_PATH = process.env.SWITCHBOARD_EXTERNAL_TOOL_QUARANTINE_PATH
@@ -90,7 +92,7 @@ async function token(forceRefresh = false) {
     timeout: 35_000,
     maxBuffer: 16_384,
     env: {
-      HOME: "/Users/nokiy",
+      HOME: ACCOUNT_HOME,
       GROK_HOME,
       PATH: process.env.PATH || "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
       TMPDIR: process.env.TMPDIR || "/tmp",

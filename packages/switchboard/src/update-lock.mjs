@@ -1,6 +1,7 @@
 import { open, unlink } from "node:fs/promises";
+import { userInfo } from "node:os";
 
-export const UPDATE_LOCK = "/Users/nokiy/.codex-multi/switchboard/runtime/workflow-update.lock";
+export const UPDATE_LOCK = `${userInfo().homedir}/.codex-multi/switchboard/runtime/workflow-update.lock`;
 
 // The admission watcher holds this lock for a few seconds on every check. Wait that out
 // (bounded) instead of failing a deployment phase; never take over another owner's lock.

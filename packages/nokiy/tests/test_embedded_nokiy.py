@@ -37,7 +37,7 @@ class EmbeddedNokiyFixture(unittest.TestCase):
             directory.mkdir()
         self.previous_codex_home = os.environ.get("CODEX_HOME")
         self.previous_thread_id = os.environ.get("CODEX_THREAD_ID")
-        self.native_thread_id = "019fd4f0-1079-77e2-8be7-cbf75ca28df5"  # synthetic fixture, not a real caller
+        self.native_thread_id = "10000000-0000-4000-8000-000000000001"  # synthetic fixture, not a real caller
         self.codex_home = self.root / "codex-home"
         self.codex_home.mkdir()
         (self.codex_home / "auth.json").write_text("{}\n")

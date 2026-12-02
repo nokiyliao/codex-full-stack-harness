@@ -40,7 +40,7 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 
 test("request correlation is bounded caller evidence, not authorization", () => {
-  const id = "01a13501-d183-7833-97c8-a458039be661";
+  const id = "019e0000-dddd-7000-8000-00000000000d";
   assert.deepEqual(officialRequestCorrelation({ previous_response_id: "resp_parent",
     input: [{ type: "custom_tool_call_output", output: "secret" }] },
   { session_id: id, authorization: "secret" }), {

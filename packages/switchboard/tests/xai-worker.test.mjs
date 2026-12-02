@@ -25,7 +25,12 @@ test("xAI worker prewarms large instructions and keeps provider state private", 
   const fixture = await mkdtemp(path.join(os.tmpdir(), "codex-xai-worker-test-"));
   t.after(() => rm(fixture, { recursive: true, force: true }));
   const tokenCommand = path.join(fixture, "token.sh");
-  await writeFile(tokenCommand, "#!/bin/sh\nprintf test-token", { mode: 0o700 });
+  const expectedGrokHome = path.join(os.userInfo().homedir, ".codex-multi/switchboard/runtime/grok");
+  await writeFile(tokenCommand, `#!/usr/bin/env node
+const assert = require("node:assert/strict");
+assert.equal(process.env.GROK_HOME, ${JSON.stringify(expectedGrokHome)});
+process.stdout.write("test-token");
+`, { mode: 0o700 });
   await chmod(tokenCommand, 0o700);
 
   const frames = [];

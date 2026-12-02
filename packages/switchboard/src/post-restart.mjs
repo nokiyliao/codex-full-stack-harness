@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { readFile, realpath, stat } from "node:fs/promises";
+import { userInfo } from "node:os";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
@@ -29,8 +30,9 @@ const MAIN_APP = "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT";
 const NEW_LABEL = "com.nokiy.codex-inference-switchboard";
 const OLD_LABEL = "com.nokiy.codex-provider-router";
 const WATCHER_LABEL = "com.nokiy.codex-switchboard-admission";
-const STATE_PATH = "/Users/nokiy/.codex-multi/switchboard/runtime/activation-state.json";
-const RECEIPT_PATH = "/Users/nokiy/.codex-multi/switchboard/runtime/post-restart-receipt.json";
+const ACCOUNT_HOME = userInfo().homedir;
+const STATE_PATH = `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/activation-state.json`;
+const RECEIPT_PATH = `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/post-restart-receipt.json`;
 
 async function run(command, args, options = {}) {
   const { stdout } = await execFileAsync(command, args, {
@@ -131,7 +133,7 @@ async function main() {
     readFile(RUNTIME_PATH, "utf8").then(JSON.parse),
     verifyAdmission(),
     readFile(CONFIG_PATH),
-    stat("/Users/nokiy/.codex-multi/switchboard"),
+    stat(`${ACCOUNT_HOME}/.codex-multi/switchboard`),
     stat(RUNTIME_PATH),
     stat(CATALOG_PATH),
   ]);

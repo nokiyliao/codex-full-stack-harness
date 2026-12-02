@@ -1,11 +1,13 @@
 import { createHash } from "node:crypto";
 import { chmod, open, readFile, rename } from "node:fs/promises";
+import { userInfo } from "node:os";
 import path from "node:path";
 
 import { parse } from "smol-toml";
 
-export const CONFIG_PATH = "/Users/nokiy/.codex/config.toml";
-export const OFFICIAL_DIRECT_CANDIDATE_PATH = "/Users/nokiy/.codex-multi/switchboard/runtime/official-direct-config.toml";
+const ACCOUNT_HOME = userInfo().homedir;
+export const CONFIG_PATH = `${ACCOUNT_HOME}/.codex/config.toml`;
+export const OFFICIAL_DIRECT_CANDIDATE_PATH = `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/official-direct-config.toml`;
 
 function withoutAppManagedMetadata(value) {
   const copy = structuredClone(value);

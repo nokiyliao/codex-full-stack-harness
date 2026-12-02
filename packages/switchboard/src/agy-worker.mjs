@@ -13,6 +13,7 @@ import {
   stat,
   writeFile,
 } from "node:fs/promises";
+import { userInfo } from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { promisify } from "node:util";
@@ -39,17 +40,18 @@ import { canonicalAgyModel } from "./shared.mjs";
 import { isCanonicalSummary } from "./history-neutral.mjs";
 
 const execFileAsync = promisify(execFile);
-const AGY_PATH = process.env.SWITCHBOARD_AGY_PATH || "/Users/nokiy/.local/bin/agy";
-const TOKEN_PATH = process.env.SWITCHBOARD_AGY_TOKEN_PATH || "/Users/nokiy/.gemini/antigravity-cli/antigravity-oauth-token";
-const SOURCE_CONFIG = process.env.SWITCHBOARD_AGY_CONFIG_PATH || "/Users/nokiy/.codex-multi/agy-runtime-home/.gemini/config/config.json";
-const SOURCE_MCP_CONFIG = process.env.SWITCHBOARD_AGY_MCP_CONFIG_PATH || "/Users/nokiy/.codex-multi/agy-runtime-home/.gemini/config/mcp_config.json";
-const SOURCE_SETTINGS = process.env.SWITCHBOARD_AGY_SETTINGS_PATH || "/Users/nokiy/.codex-multi/agy-runtime-home/.gemini/antigravity-cli/settings.json";
-const SOURCE_CLI_DIR = process.env.SWITCHBOARD_AGY_SEED_DIR || "/Users/nokiy/.codex-multi/agy-runtime-home/.gemini/antigravity-cli";
-const SOURCE_PROJECTS_DIR = process.env.SWITCHBOARD_AGY_PROJECTS_DIR || "/Users/nokiy/.codex-multi/agy-runtime-home/.gemini/config/projects";
-const REQUEST_ROOT = process.env.SWITCHBOARD_AGY_REQUEST_ROOT || "/Users/nokiy/.codex-multi/switchboard/runtime/agy-requests";
+const { homedir: ACCOUNT_HOME, username: ACCOUNT_USER } = userInfo();
+const AGY_PATH = process.env.SWITCHBOARD_AGY_PATH || `${ACCOUNT_HOME}/.local/bin/agy`;
+const TOKEN_PATH = process.env.SWITCHBOARD_AGY_TOKEN_PATH || `${ACCOUNT_HOME}/.gemini/antigravity-cli/antigravity-oauth-token`;
+const SOURCE_CONFIG = process.env.SWITCHBOARD_AGY_CONFIG_PATH || `${ACCOUNT_HOME}/.codex-multi/agy-runtime-home/.gemini/config/config.json`;
+const SOURCE_MCP_CONFIG = process.env.SWITCHBOARD_AGY_MCP_CONFIG_PATH || `${ACCOUNT_HOME}/.codex-multi/agy-runtime-home/.gemini/config/mcp_config.json`;
+const SOURCE_SETTINGS = process.env.SWITCHBOARD_AGY_SETTINGS_PATH || `${ACCOUNT_HOME}/.codex-multi/agy-runtime-home/.gemini/antigravity-cli/settings.json`;
+const SOURCE_CLI_DIR = process.env.SWITCHBOARD_AGY_SEED_DIR || `${ACCOUNT_HOME}/.codex-multi/agy-runtime-home/.gemini/antigravity-cli`;
+const SOURCE_PROJECTS_DIR = process.env.SWITCHBOARD_AGY_PROJECTS_DIR || `${ACCOUNT_HOME}/.codex-multi/agy-runtime-home/.gemini/config/projects`;
+const REQUEST_ROOT = process.env.SWITCHBOARD_AGY_REQUEST_ROOT || `${ACCOUNT_HOME}/.codex-multi/switchboard/runtime/agy-requests`;
 const SESSION_STATE_DIR = process.env.SWITCHBOARD_AGY_SESSION_DIR || path.join(path.dirname(REQUEST_ROOT), "agy-sessions");
 const SESSION_STATE_TTL_MS = Number(process.env.SWITCHBOARD_AGY_SESSION_TTL_MS || 6 * 60 * 60_000);
-const LOGIN_KEYCHAIN_PATH = process.env.SWITCHBOARD_AGY_LOGIN_KEYCHAIN_PATH || "/Users/nokiy/Library/Keychains/login.keychain-db";
+const LOGIN_KEYCHAIN_PATH = process.env.SWITCHBOARD_AGY_LOGIN_KEYCHAIN_PATH || `${ACCOUNT_HOME}/Library/Keychains/login.keychain-db`;
 const REQUEST_TIMEOUT_MS = Number(process.env.SWITCHBOARD_EXTERNAL_TIMEOUT_MS || 330_000);
 const requestedKeepaliveMs = Number(process.env.SWITCHBOARD_AGY_KEEPALIVE_MS);
 const KEEPALIVE_INTERVAL_MS = Number.isFinite(requestedKeepaliveMs) && requestedKeepaliveMs >= 10 && requestedKeepaliveMs <= 10_000
@@ -686,12 +688,12 @@ function availableCatalog(body) {
 function agyEnvironment(home) {
   return {
     HOME: home,
-    PATH: "/opt/homebrew/bin:/usr/local/bin:/Users/nokiy/.local/bin:/usr/bin:/bin",
+    PATH: `/opt/homebrew/bin:/usr/local/bin:${ACCOUNT_HOME}/.local/bin:/usr/bin:/bin`,
     TMPDIR: path.join(home, "tmp"),
     LANG: "en_US.UTF-8",
     LC_ALL: "en_US.UTF-8",
-    USER: "nokiy",
-    LOGNAME: "nokiy",
+    USER: ACCOUNT_USER,
+    LOGNAME: ACCOUNT_USER,
     SHELL: "/bin/zsh",
     NO_COLOR: "1",
   };
@@ -888,7 +890,7 @@ class PersistentAgySession {
       "--print-timeout", "5m",
     ];
     const child = spawn(AGY_PATH, args, {
-      cwd: "/Users/nokiy",
+      cwd: ACCOUNT_HOME,
       env: agyEnvironment(this.ephemeral.home),
       stdio: ["pipe", "pipe", "pipe"],
     });
@@ -1216,7 +1218,7 @@ async function callAgyOneShot({ home, mediaDir, model, prompt, schema = null, im
   ];
   const parsed = await new Promise((resolve, reject) => {
     const child = spawn(AGY_PATH, args, {
-      cwd: "/Users/nokiy",
+      cwd: ACCOUNT_HOME,
       env: agyEnvironment(home),
       stdio: ["pipe", "pipe", "pipe"],
     });

@@ -32,7 +32,7 @@ SCHEMA = "nokiy_caller_release_task_v1"
 PACKAGE = "codex_collaboration_harness"
 SITE = Path("caller/lib/python3.11/site-packages")
 SCRIPT = "scripts/prepare_nokiy_caller_release.py"
-LEGACY_PATH = Path("/Volumes/NOKIY-TB5/UTM/runtime_repros/nokiy-v64-same-model-long-20260930-v1/caller-source-convergence-v1/delivery.py")
+LEGACY_PATH_ENV = "NOKIY_LEGACY_PACKAGER_PATH"
 LEGACY_SHA256 = "201bd00f95e756a0c015bca0de0ce15b4f24d101a2b0ea2d884706cc7a4e0ae7"
 PHASES = ("preflight", "apply", "verify")
 METADATA = ("caller-binding.json", "runtime-image.json", "source-provenance.json")
@@ -258,6 +258,15 @@ class Task:
         require(type(data["expires_at"]) in (int, float) and math.isfinite(data["expires_at"])
                 and data["expires_at"] > time.time(), "AUTHORIZATION_EXPIRED")
 
+    def validate_legacy_pin(self) -> None:
+        configured_path = os.environ.get(LEGACY_PATH_ENV)
+        require(bool(configured_path), "LEGACY_PATH_REQUIRED")
+        pin = self.data["templates"]["legacy"]
+        require(isinstance(pin, dict) and pin.get("path") == configured_path
+                and pin.get("sha256") == LEGACY_SHA256, "LEGACY_IDENTITY_INVALID")
+        path = absolute(configured_path, missing=True)
+        require(path.is_file(), "LEGACY_PATH_MISSING")
+
     def validate(self) -> None:
         self.context()
         data = self.data
@@ -282,9 +291,8 @@ class Task:
         require(isinstance(data["postimages"], dict) and set(data["postimages"]) == expected,
                 "POSTIMAGES_INCOMPLETE")
         fields(data["templates"], ("legacy", "release", "deploy", "installer"), "TEMPLATES_INVALID")
+        self.validate_legacy_pin()
         paths = {key: file_identity(value) for key, value in data["templates"].items()}
-        require(paths["legacy"] == LEGACY_PATH and data["templates"]["legacy"]["sha256"] == LEGACY_SHA256,
-                "LEGACY_IDENTITY_INVALID")
         require(paths["release"].name == "release.py" and paths["deploy"] == paths["release"].with_name("deploy.py")
                 and paths["installer"].name == "cutover_v22_once.py", "TEMPLATE_RELATIONSHIP_INVALID")
         require(file_identity(data["adapter"]) == self.repo / SCRIPT == Path(__file__).resolve(),
@@ -406,6 +414,7 @@ class Task:
     def hashes(self) -> dict[str, str]:
         """ONE complete input/recipe set, used by execution, reuse and every phase."""
         self.context()
+        self.validate_legacy_pin()
         self.validate_interpreters()
         values: dict[str, str] = {}
 

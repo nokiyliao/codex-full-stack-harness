@@ -9,15 +9,13 @@ import unittest
 class RuntimePatchCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        entry = Path("/Users/nokiy/.local/bin/nokiy-embedded-run").resolve()
-        image = json.loads((entry.parents[2] / "runtime-image.json").read_text())
-        artifacts = image["artifacts"]
-        prompt = next(Path(v["path"]) for v in artifacts.values()
-                      if v["path"].endswith("/commands/apply_patch/prompt.md"))
-        schema = next(Path(v["path"]) for v in artifacts.values()
-                      if v["path"].endswith("/command_run/schema.json"))
-        cls.prompt_path = Path(os.environ.get("NOKIY_TEST_PATCH_PROMPT", str(prompt)))
-        cls.schema_path = Path(os.environ.get("NOKIY_TEST_COMMAND_SCHEMA", str(schema)))
+        runtime = Path(__file__).resolve().parents[3] / "runtime/crates/tools/src"
+        prompt = os.environ.get("NOKIY_TEST_PATCH_PROMPT")
+        schema = os.environ.get("NOKIY_TEST_COMMAND_SCHEMA")
+        cls.prompt_path = Path(prompt) if prompt is not None else runtime / "commands/apply_patch/prompt.md"
+        cls.schema_path = Path(schema) if schema is not None else runtime / "command_run/schema.json"
+        if prompt is None and schema is None and not runtime.is_dir():
+            raise unittest.SkipTest("runtime source fixtures absent and no artifact paths supplied")
         cls.text = cls.prompt_path.read_text()
         cls.schema = json.loads(cls.schema_path.read_text())["input_schema"]
         cls.examples = [json.loads(raw) for raw in re.findall(

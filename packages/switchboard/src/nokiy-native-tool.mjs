@@ -1,6 +1,7 @@
 import { StringDecoder } from "node:string_decoder";
 import { accessSync, constants, existsSync, readFileSync, statSync } from "node:fs";
 import { lstat, mkdir, readdir, readFile, readlink, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { userInfo } from "node:os";
 import { posix as pathPosix } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -503,8 +504,9 @@ export function verifyNativeInterpreter(host) {
 // not an execution binding: replacing it must not change code already dispatched by a predecessor.
 // The host loads its intake contract and HTTP helper beside itself, so publish them together.
 export const NOKIY_HTTP_HELPER = "nokiy-http-evidence.py";
-export const NOKIY_HOST_SNAPSHOT_ROOT = "/Users/nokiy/.codex-multi/models/nokiy-host";
-const PRODUCTION_HOST_SOURCE = "/Users/nokiy/.codex-multi/switchboard/src";
+const ACCOUNT_HOME = userInfo().homedir;
+export const NOKIY_HOST_SNAPSHOT_ROOT = `${ACCOUNT_HOME}/.codex-multi/models/nokiy-host`;
+const PRODUCTION_HOST_SOURCE = `${ACCOUNT_HOME}/.codex-multi/switchboard/src`;
 const SNAPSHOT_CURRENT = "current";
 // Builds left behind by a crashed publisher are removed once they are this old.
 const STALE_SNAPSHOT_BUILD_MS = 10 * 60_000;

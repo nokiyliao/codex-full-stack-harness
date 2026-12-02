@@ -1,5 +1,6 @@
 import { fork } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { homedir } from "node:os";
 
 import { SwitchboardError } from "./shared.mjs";
 
@@ -7,7 +8,7 @@ const DEFAULT_TIMEOUT_MS = 360_000;
 
 function workerEnvironment(extra = {}) {
   return {
-    HOME: "/Users/nokiy",
+    HOME: homedir(),
     PATH: process.env.PATH || "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
     TMPDIR: process.env.TMPDIR || "/tmp",
     LANG: process.env.LANG || "en_US.UTF-8",

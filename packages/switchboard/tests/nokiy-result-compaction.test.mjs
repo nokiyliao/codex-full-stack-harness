@@ -24,7 +24,7 @@ const batchSummary = () => ({
       status: "COMPLETE" },
     cleanup_pass: true, evidence_counts: { commands: 3, failed: 0, file_changes: 1, index_complete: true },
     evidence_status: "EVIDENCE_VERIFIED", first_typed_blocker: null, inspection_summary: { bytes: 100, sha256: H("5") },
-    model: "gpt-6.1-sol", native_thread_id: "01a17646-b42e-7501-9b3e-9462ce2eaa2a",
+    model: "gpt-6.1-sol", native_thread_id: "019e0000-eeee-7000-8000-00000000000e",
     observed_terminal_delivery: "evidence_only", request_id: "tura_embedded_" + H("1"), request_sha256: H("1"),
     result_text: "{\"terminal_status\":\"done\"}", result_truncated: false, status: "RESULT_AVAILABLE",
     terminal_evidence: { delivery_mode: "evidence_only", runtime_id: "runtime-1", schema_version: "nokiy_terminal_evidence_v1",
@@ -170,7 +170,7 @@ test("desktop code-mode command results are projected inside their output string
 
 test("array outputs and run summaries are projected by the same rule", () => {
   const run = { schema_version: "nokiy_terminal_summary_v1", status: "RESULT_AVAILABLE", request_id: "tura_embedded_" + H("1"),
-    request_sha256: H("1"), native_thread_id: "01a17646-b42e-7501-9b3e-9462ce2eaa2a", terminal_path: "/work/a/terminal.json",
+    request_sha256: H("1"), native_thread_id: "019e0000-eeee-7000-8000-00000000000e", terminal_path: "/work/a/terminal.json",
     terminal_sha256: H("6"), result_text: "done", result_inspection: { schema_version: "nokiy_result_inspection_v1",
       terminal_sha256: H("6"), commands: [{ command: "pytest -q", exit_code: 0, event_sha256: H("2"), command_sha256: H("4") }] } };
   const item = { type: "function_call_output", call_id: "call_run",
